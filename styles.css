@@ -7,6 +7,7 @@
     --glass-bg: rgba(255, 255, 255, 0.08);
     --glass-border: rgba(255, 255, 255, 0.18);
     --glass-shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
+    --code-bg: rgba(5, 10, 22, 0.72);
     --radius: 20px;
 }
 
@@ -26,15 +27,15 @@ body {
     line-height: 1.65;
 }
 
-/* Fondo fijo: usamos un pseudo-elemento en vez de background-attachment: fixed
-   porque en celulares (iOS) esa propiedad falla. El degradado es el overlay oscuro. */
+/* Fondo fijo: se usa un pseudo-elemento en vez de background-attachment: fixed
+   porque en celulares (iOS) esa propiedad falla. El degradado es la capa oscura. */
 body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
     background:
-        linear-gradient(rgba(8, 14, 28, 0.78), rgba(8, 14, 28, 0.88)),
+        linear-gradient(rgba(8, 14, 28, 0.80), rgba(8, 14, 28, 0.90)),
         url("img/fondoelegante.avif") center / cover no-repeat;
 }
 
@@ -54,7 +55,7 @@ code {
 
 /* ---------- 3) NAVBAR ---------- */
 .glass-nav {
-    background: rgba(8, 14, 28, 0.55);
+    background: rgba(8, 14, 28, 0.6);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--glass-border);
@@ -81,7 +82,6 @@ code {
     background: rgba(41, 101, 241, 0.35);
 }
 
-/* Menú desplegado en celular/tablet: panel con fondo para que se lea */
 @media (max-width: 991.98px) {
     .glass-nav .navbar-collapse {
         margin-top: 0.75rem;
@@ -89,43 +89,32 @@ code {
     }
 }
 
-/* ---------- 4) HERO / CARRUSEL ---------- */
+/* ---------- 4) INICIO ---------- */
 .hero {
-    padding: 110px 0 40px;             /* 110px arriba = espacio de la navbar fija */
+    padding: 120px 0 30px;             /* 120px arriba = espacio de la navbar fija */
 }
 
-.hero-carousel {
+.hero-card {
     background: var(--glass-bg);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--glass-border);
     border-radius: var(--radius);
     box-shadow: var(--glass-shadow);
-    overflow: hidden;
+    padding: 3rem 1.5rem;
 }
 
-.hero-slide {
-    min-height: 340px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 2.5rem 3.5rem 4rem;       /* abajo más espacio para los puntitos */
-}
-
-.hero-slide h1,
-.hero-slide h2 {
+.hero-card h1 {
     font-weight: 700;
-    font-size: clamp(1.8rem, 5vw, 3.2rem);
+    font-size: clamp(2rem, 5vw, 3.2rem);
     margin-bottom: 0.75rem;
 }
 
-.hero-slide p {
-    max-width: 52ch;
+.hero-card p {
+    max-width: 56ch;
+    margin: 0 auto 1.75rem;
     color: var(--text-soft);
     font-size: 1.1rem;
-    margin-bottom: 1.5rem;
 }
 
 .hero-logo {
@@ -143,7 +132,7 @@ code {
     border: 1px solid var(--css-blue);
     color: #fff;
     border-radius: 999px;
-    padding: 0.6rem 1.5rem;
+    padding: 0.6rem 1.6rem;
     font-weight: 500;
     transition: background 0.2s, transform 0.2s;
 }
@@ -153,18 +142,77 @@ code {
     background: var(--css-light);
     border-color: var(--css-light);
     color: #fff;
+    transform: translateY(-2px);
 }
 
-/* Flechas del carrusel más discretas */
-.carousel-control-prev,
-.carousel-control-next {
-    width: 10%;
-    opacity: 0.6;
+/* Franja de temas que se desplaza sola */
+.topic-marquee {
+    overflow: hidden;
+    margin: 0 -1.5rem 1.75rem;         /* ocupa todo el ancho del recuadro */
+    padding: 0.4rem 0;
+    /* desvanece los bordes para que los temas "aparezcan" y "desaparezcan" */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
 }
 
-/* ---------- 5) TARJETAS (glassmorphism) ---------- */
+.marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 40s linear infinite;
+}
+
+/* Al pasar el mouse (o al enfocar con teclado) se detiene para poder hacer clic */
+.topic-marquee:hover .marquee-track,
+.topic-marquee:focus-within .marquee-track {
+    animation-play-state: paused;
+}
+
+.marquee-group {
+    display: flex;
+    gap: 0.75rem;
+    padding-right: 0.75rem;            /* mismo espacio entre el final y el inicio */
+}
+
+/* Se mueve exactamente el ancho de una lista: así el bucle no se nota */
+@keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+}
+
+.marquee-group a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 0 0 auto;
+    width: 250px;
+    min-height: 64px;
+    padding: 0.7rem 1rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-border);
+    color: var(--text);
+    text-decoration: none;
+    text-align: left;
+    font-size: 0.95rem;
+    line-height: 1.35;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.marquee-group a span {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.8rem;
+    color: var(--css-light);
+}
+
+.marquee-group a:hover,
+.marquee-group a:focus-visible {
+    background: rgba(41, 101, 241, 0.3);
+    border-color: var(--css-blue);
+}
+
+/* ---------- 5) TARJETAS DE TEMAS ---------- */
 .topics {
-    padding: 30px 0 70px;
+    padding: 40px 0 70px;
 }
 
 .section-title {
@@ -176,7 +224,7 @@ code {
 .topic-card {
     height: 100%;
     display: flex;
-    flex-direction: column;            /* CELULAR y TABLET: visual arriba, texto abajo */
+    flex-direction: column;            /* CELULAR y TABLET: explicación arriba, código abajo */
     background: var(--glass-bg);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
@@ -186,47 +234,159 @@ code {
     overflow: hidden;
 }
 
-.topic-visual {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.9rem;
-    padding: 1.25rem;
-    background: rgba(8, 14, 28, 0.45);
-}
-
-.topic-visual img,
-.topic-visual video {
-    width: 100%;
-    border-radius: 12px;
-}
-
-.topic-visual pre {
-    margin: 0;
-    overflow-x: auto;                  /* si el código es largo, hace scroll y no rompe la tarjeta */
-}
-
-.topic-visual code {
-    background: none;
-    padding: 0;
-    color: var(--text);
-    font-size: 0.85rem;
-    line-height: 1.6;
-}
-
+/* Explicación */
 .topic-body {
-    padding: 1.5rem;
+    padding: 1.75rem 1.5rem;
+}
+
+.topic-num {
+    display: inline-block;
+    align-self: flex-start;            /* en escritorio no se estira a todo el ancho */
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.8rem;
+    color: var(--css-light);
+    border: 1px solid rgba(51, 169, 220, 0.5);
+    border-radius: 999px;
+    padding: 0.1rem 0.7rem;
+    margin-bottom: 0.75rem;
 }
 
 .topic-body h3 {
     font-weight: 700;
-    font-size: 1.35rem;
-    margin-bottom: 0.6rem;
+    font-size: 1.45rem;
+    margin-bottom: 0.9rem;
 }
 
 .topic-body p {
     color: var(--text-soft);
+    margin-bottom: 0.85rem;
+    max-width: 65ch;                   /* líneas cortas = más fácil de leer */
+}
+
+.topic-body p:last-child {
+    margin-bottom: 0;
+}
+
+.topic-body strong {
+    color: var(--text);
+}
+
+/* Pestañas de nivel: "Sencillo" / "Experto" */
+.level-tabs {
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+}
+
+.level-tabs .nav-link {
+    padding: 0.3rem 1.1rem;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-soft);
+    font-size: 0.85rem;
+}
+
+.level-tabs .nav-link:hover {
+    color: #fff;
+}
+
+.level-tabs .nav-link.active {
+    background: var(--css-blue);
+    border-color: var(--css-blue);
+    color: #fff;
+}
+
+.tab-content p {
+    color: var(--text-soft);
+    margin-bottom: 0.75rem;
+    max-width: 65ch;                   /* líneas cortas = más fácil de leer */
+}
+
+.tab-content p:last-child {
+    margin-bottom: 0;
+}
+
+.tab-content ul {
     margin: 0;
+    padding-left: 1.2rem;
+    color: var(--text-soft);
+}
+
+.tab-content li {
+    margin-bottom: 0.5rem;
+    max-width: 65ch;
+}
+
+.tab-content li:last-child {
+    margin-bottom: 0;
+}
+
+.tab-content li::marker {
+    color: var(--css-light);
+}
+
+.tab-content strong {
+    color: var(--text);
+}
+
+/* Columna del código */
+.topic-code {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: rgba(8, 14, 28, 0.45);
+    border-top: 1px solid var(--glass-border);
+}
+
+.code-box {
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--code-bg);
+    border: 1px solid var(--glass-border);
+}
+
+.code-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0.9rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--glass-border);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.78rem;
+    color: var(--text-soft);
+}
+
+.copy-btn {
+    border: 1px solid var(--glass-border);
+    background: transparent;
+    color: var(--text-soft);
+    font-family: inherit;
+    font-size: 0.75rem;
+    padding: 0.15rem 0.7rem;
+    border-radius: 999px;
+    transition: background 0.2s, color 0.2s;
+}
+
+.copy-btn:hover {
+    background: var(--css-blue);
+    color: #fff;
+}
+
+.code-box pre {
+    margin: 0;
+    padding: 1rem 1.1rem;
+    overflow-x: auto;                  /* si el código es largo, hace scroll y no rompe la tarjeta */
+}
+
+.code-box code {
+    background: none;
+    padding: 0;
+    color: var(--text);
+    font-size: 0.85rem;
+    line-height: 1.7;
 }
 
 /* Colores del código */
@@ -236,9 +396,50 @@ code {
 .tk-com  { color: #8a97a8; font-style: italic; }
 .tk-at   { color: #f28cb1; }
 
-/* ---------- 6) DEMOS EN VIVO ---------- */
+/* Cuadro de resultado */
+.result {
+    border: 1px dashed var(--glass-border);
+    border-radius: 14px;
+    padding: 0.9rem 1rem 1rem;
+}
 
-/* Flexbox */
+.result-label {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    margin-bottom: 0.6rem;
+}
+
+/* ---------- 6) DEMOS EN VIVO ---------- */
+.demo-h1 {
+    margin: 0;
+    color: #2965f1;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-shadow: 0 0 1px rgba(255, 255, 255, 0.3);
+}
+
+.demo-inherit {
+    color: #9aa7b8;
+}
+
+.demo-inherit p,
+.demo-specific,
+.demo-mq {
+    margin: 0;
+}
+
+.demo-specific {
+    color: #ff6b6b;
+}
+
+.demo-specific strong {
+    color: inherit;
+}
+
 .demo-flex {
     display: flex;
     gap: 0.5rem;
@@ -253,9 +454,7 @@ code {
     font-weight: 700;
 }
 
-/* Pseudo-clase :hover + pseudo-elemento ::after */
 .demo-hover {
-    align-self: flex-start;
     border: 0;
     border-radius: 10px;
     padding: 0.6rem 1.2rem;
@@ -273,7 +472,6 @@ code {
     background: var(--css-light);
 }
 
-/* Z-index: tres cajas superpuestas */
 .demo-z {
     position: relative;
     height: 110px;
@@ -294,237 +492,90 @@ code {
 .demo-z .z2 { top: 20px; left: 45px; z-index: 2; background: #33a9dc; }
 .demo-z .z3 { top: 40px; left: 90px; z-index: 3; background: #8e5cf0; }
 
-/* ---------- 8) RESPONSIVE ---------- */
-
-/* TABLET (>=768px): 2 columnas (lo hace Bootstrap con row-cols-md-2).
-   Aquí solo ajustamos espacios para que se vea más amplio. */
-@media (min-width: 768px) {
-    .topic-body {
-        padding: 1.75rem;
-    }
-    .hero-slide {
-        min-height: 400px;
-    }
+/* ---------- 7) PIE DE PÁGINA ---------- */
+.site-footer {
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--glass-border);
+    background: rgba(8, 14, 28, 0.6);
+    color: var(--text-soft);
+    font-size: 0.9rem;
 }
 
-/* ESCRITORIO (>=992px): una tarjeta por fila, horizontal y en zigzag */
+.site-footer a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.site-footer a:hover {
+    color: var(--css-light);
+}
+
+/* ---------- 8) RESPONSIVE ---------- */
+
+/* ESCRITORIO (>=992px): explicación a la izquierda y código a la derecha */
 @media (min-width: 992px) {
     .topic-card {
-        flex-direction: row;           /* visual a un lado, texto al otro */
+        flex-direction: row;
         align-items: stretch;
     }
 
-    .topic-visual {
-        flex: 0 0 42%;
-        padding: 2rem;
-    }
-
     .topic-body {
-        flex: 1;
+        flex: 1 1 55%;
         display: flex;
         flex-direction: column;
         justify-content: center;
         padding: 2.5rem;
     }
 
-    /* Las tarjetas pares invierten el orden: visual a la derecha */
+    .topic-code {
+        flex: 0 0 45%;
+        padding: 2rem;
+        border-top: 0;
+        border-left: 1px solid var(--glass-border);
+    }
+
+    /* ZIGZAG: las tarjetas pares invierten el orden (código a la izquierda) */
     .topics .col:nth-child(even) .topic-card {
         flex-direction: row-reverse;
     }
+
+    .topics .col:nth-child(even) .topic-code {
+        border-left: 0;
+        border-right: 1px solid var(--glass-border);
+    }
 }
 
-/* Celulares pequeños: menos espacio lateral */
+/* Celulares pequeños */
 @media (max-width: 575.98px) {
     .hero {
         padding-top: 95px;
     }
-    .hero-slide {
-        padding: 2rem 2.5rem 3.5rem;
-        min-height: 320px;
+    .hero-card {
+        padding: 2.25rem 1.25rem;
+    }
+    .topic-body,
+    .topic-code {
+        padding: 1.25rem;
+    }
+    .topic-marquee {
+        margin-left: -1.25rem;
+        margin-right: -1.25rem;
+    }
+    .marquee-group a {
+        width: 210px;
     }
 }
 
-/* Accesibilidad: si la persona pidió menos animación, la quitamos */
+/* Accesibilidad: si la persona pidió menos animación, se quita */
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .carousel-item,
     .btn-css,
-    .demo-hover {
+    .demo-hover,
+    .marquee-group a {
         transition: none;
     }
-}
-
-/* 9) CARRUSEL VIDEO / CÓDIGO DENTRO DE CADA TARJETA
-   Slide 1 = video · Slide 2 = código · flechas para cambiar*/
-.visual-carousel {
-    position: relative;
-    width: 100%;
-}
-
-/* Pestañas "Video | Código" (reusan los indicadores de Bootstrap) */
-.visual-tabs {
-    position: static;                  /* Bootstrap las pone absolutas, aquí van arriba del slide */
-    justify-content: flex-start;
-    gap: 0.4rem;
-    margin: 0 0 0.75rem;
-}
-
-.visual-tabs [data-bs-target] {
-    width: auto;
-    height: auto;
-    text-indent: 0;
-    box-sizing: border-box;
-    flex: 0 0 auto;
-    margin: 0;
-    padding: 0.25rem 0.9rem;
-    border: 1px solid var(--glass-border);
-    border-radius: 999px;
-    background: transparent;
-    color: var(--text-soft);
-    font-size: 0.8rem;
-    opacity: 1;
-}
-
-.visual-tabs .active {
-    background: var(--css-blue);
-    border-color: var(--css-blue);
-    color: #fff;
-}
-
-/* Los dos slides tienen la misma altura para que la tarjeta no "salte" */
-.video-wrap,
-.code-slide {
-    height: 270px;
-    border-radius: 12px;
-    overflow: hidden;
-}
-
-/* Video */
-.video-wrap {
-    position: relative;
-    background: #000;
-}
-
-.video-wrap video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    border-radius: 0;
-}
-
-/* Aviso que se ve solo si el archivo de video no existe */
-.video-fallback {
-    display: none;
-    margin: 0;
-    height: 100%;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    color: var(--text-soft);
-    font-size: 0.9rem;
-}
-
-.video-wrap.no-video video {
-    display: none;
-}
-
-.video-wrap.no-video .video-fallback {
-    display: flex;
-}
-
-/* Código (con scroll si es largo) */
-.code-slide {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.9rem;
-    padding: 1.25rem 3rem;             /* 3rem a los lados: espacio para las flechas */
-    overflow: auto;
-    background: rgba(0, 0, 0, 0.35);
-}
-
-/* Flechas: botones redondos a los lados */
-.visual-carousel .carousel-control-prev,
-.visual-carousel .carousel-control-next {
-    top: calc(50% + 1.4rem);           /* 1.4rem compensa la altura de las pestañas */
-    bottom: auto;
-    transform: translateY(-50%);
-    width: 2.2rem;
-    height: 2.2rem;
-    border-radius: 50%;
-    background: rgba(8, 14, 28, 0.75);
-    border: 1px solid var(--glass-border);
-    opacity: 1;
-}
-
-.visual-carousel .carousel-control-prev { left: 0.5rem; }
-.visual-carousel .carousel-control-next { right: 0.5rem; }
-
-.visual-carousel .carousel-control-prev-icon,
-.visual-carousel .carousel-control-next-icon {
-    width: 1rem;
-    height: 1rem;
-}
-
-/* En celular el video un poco más bajo para que quepa mejor */
-@media (max-width: 575.98px) {
-    .video-wrap,
-    .code-slide {
-        height: 230px;
-    }
-}
-
-/* 10) PESTAÑAS DE NIVEL: "Explicado fácil" / "Técnico"*/
-.level-tabs {
-    gap: 0.4rem;
-    margin-bottom: 1rem;
-}
-
-.level-tabs .nav-link {
-    padding: 0.3rem 1rem;
-    border: 1px solid var(--glass-border);
-    border-radius: 999px;
-    background: transparent;
-    color: var(--text-soft);
-    font-size: 0.85rem;
-}
-
-.level-tabs .nav-link.active {
-    background: var(--css-blue);
-    border-color: var(--css-blue);
-    color: #fff;
-}
-
-.tab-content p {
-    margin-bottom: 0.75rem;
-}
-
-.tab-content p:last-child {
-    margin-bottom: 0;
-}
-
-.tab-content ul {
-    margin: 0;
-    padding-left: 1.2rem;
-    color: var(--text-soft);
-}
-
-.tab-content li {
-    margin-bottom: 0.5rem;
-}
-
-.tab-content li:last-child {
-    margin-bottom: 0;
-}
-
-.tab-content strong {
-    color: var(--text);
-}
-
-.tab-content p,
-.tab-content li {
-    max-width: 70ch;                   /* líneas cortas = más fácil de leer */
+    /* sin movimiento: la franja se puede deslizar con el dedo o el mouse */
+    .marquee-track { animation: none; }
+    .topic-marquee { overflow-x: auto; }
+    .marquee-group[aria-hidden="true"] { display: none; }
 }
